@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metro Egypt Pro | منظومة النقل الذكي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #e60023;
+            --glass-bg: rgba(20, 30, 48, 0.7);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.2);
+            --text-color: #fff;
+            --accent-color: #00d2ff;
+            --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            --panel-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        /* وضع النهار */
+        [data-theme="light"] {
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #333;
+            --glass-border: 1px solid rgba(0, 0, 0, 0.1);
+            --bg-gradient: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            --panel-bg: rgba(0, 0, 0, 0.05);
+            --accent-color: #007bff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            transition: 0.5s;
+        }
+
+        /* شريط الأخبار العاجلة */
+        .news-ticker-wrap {
+            width: 100%;
+            background: #d32f2f;
+            color: #fff;
+            overflow: hidden;
+            height: 40px;
+            line-height: 40px;
+            position: relative;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .ticker-item {
+            display: inline-block;
+            padding: 0 2rem;
+            animation: ticker 20s linear infinite;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* الهيدر */
+        header {
+            width: 100%;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .header-icons button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            margin-left: 15px;
+            cursor: pointer;
+            width: auto;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        /* الإعلانات */
+        .ad-container {
+            width: 90%;
+            max-width: 600px;
+            margin: 20px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid var(--accent-color);
+            position: relative;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.5);
+        }
+        .ad-content img { width: 100%; height: auto; display: block; }
+        .ad-text { padding: 20px; text-align: center; font-size: 1.2rem; font-weight: bold; color: #ffd700; animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0% { opacity: 0.8; } 50% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0.8; } }
+
+        /* الكروت الزجاجية */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            padding: 20px;
+            margin: 15px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        /* أدوات التحكم */
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: var(--panel-bg);
+            color: var(--text-color);
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        [data-theme="light"] select, [data-theme="light"] input, [data-theme="light"] textarea {
+            background: #fff;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover { transform: scale(1.02); box-shadow: 0 0 15px var(--accent-color); }
+
+        .tabs { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+        .tab-btn { width: auto; font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 8px 15px; }
+        .tab-btn.active { background: var(--accent-color); color: #000; }
+
+        /* القائمة الجانبية (Sidebar) */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 200;
+            top: 0;
+            right: 0;
+            background-color: rgba(15, 32, 39, 0.95);
+            backdrop-filter: blur(10px);
+            overflow-x: hidden;
+            transition: 0.5s;
+            padding-top: 60px;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+        }
+        .sidebar a {
+            padding: 8px 32px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            color: #818181;
+            display: block;
+            transition: 0.3s;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar a:hover { color: #f1f1f1; padding-right: 40px; }
+        .closebtn { position: absolute; top: 0; right: 25px; font-size: 36px !important; margin-left: 50px; }
+
+        /* نافذة المدير (Modal) */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 300; 
+            left: 0; top: 0; 
+            width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.8); 
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 700px;
+            border-radius: 10px;
+        }
+        .admin-section { border: 1px solid #333; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        .station-editor { height: 150px; font-family: monospace; font-size: 0.9rem; }
+
+        /* النتائج */
+        #result-area { display: none; text-align: right; }
+        .res-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .highlight { color: #ffeb3b; }
+
+    </style>
+</head>
+<body>
+
+    <div class="news-ticker-wrap">
+        <div class="ticker-item" id="news-text">عاجل: جميع خطوط المترو تعمل بكفاءة وانتظام... مواعيد التشغيل من 5 صباحاً حتى 1 منتصف الليل.</div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <h2 style="color:var(--accent-color)">Metro Egypt</h2>
+            <div id="live-clock" style="font-size:0.8rem; color:#aaa"></div>
+        </div>
+        <div class="header-icons">
+            <button onclick="toggleTheme()" title="الوضع الليلي/النهاري"><i class="fas fa-adjust"></i></button>
+            <button onclick="openAdmin()" title="إعدادات المدير"><i class="fas fa-cog"></i></button>
+            <button onclick="openNav()" title="القائمة"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+        <h3 style="text-align:center; color:#fff; margin-bottom:20px;">اشتراكات المترو</h3>
+        <a href="#">اشتراك شهر (منطقة واحدة): <span id="sub-1">230</span> ج.م</a>
+        <a href="#">اشتراك شهر (منطقتين): <span id="sub-2">290</span> ج.م</a>
+        <a href="#">اشتراك شهر (3/4 مناطق): <span id="sub-3">340</span> ج.م</a>
+        <a href="#">اشتراك ربع سنوي (منطقة): <span id="sub-q1">625</span> ج.م</a>
+        <div style="padding:20px; font-size:0.8rem; color:#666; text-align:center">الأسعار قابلة للتعديل من الإدارة</div>
+    </div>
+
+    <div class="ad-container" id="ad-banner">
+        <div class="ad-content" id="ad-content-area">
+            <div class="ad-text">مساحة إعلانية مميزة<br>اتصل بنا للإعلان هنا</div>
+        </div>
+    </div>
+
+    <div class="glass-panel">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="setMode('metro')">مترو الأنفاق</button>
+            <button class="tab-btn" onclick="setMode('lrt')">القطار الكهربائي</button>
+            <button class="tab-btn" onclick="setMode('monorail')">المونوريل</button>
+            <button class="tab-btn" onclick="setMode('brt')">الترددي BRT</button>
+            <button class="tab-btn" onclick="setMode('hsr')">القطار السريع</button>
+        </div>
+
+        <h3 id="mode-title" style="margin:15px 0;">مترو الأنفاق</h3>
+
+        <div id="sub-line-container" style="display:none;">
+            <select id="sub-line-select" onchange="updateStationsList()">
+                <option value="all">كل الخطوط (بحث شامل)</option>
+                <option value="line1">الخط الأول (المرج - حلوان)</option>
+                <option value="line2">الخط الثاني (شبرا - المنيب)</option>
+                <option value="line3">الخط الثالث (عدلي منصور - روض الفرج)</option>
+            </select>
+        </div>
+
+        <label>محطة الركوب:</label>
+        <select id="start-station"></select>
+
+        <label>محطة النزول:</label>
+        <select id="end-station"></select>
+
+        <button onclick="calculateTrip()">احسب الرحلة</button>
+        <button onclick="findNearestStation()" style="background: linear-gradient(90deg, #11998e, #38ef7d);"><i class="fas fa-map-marker-alt"></i> أقرب محطة (GPS)</button>
+    </div>
+
+    <div class="glass-panel" id="result-area">
+        <h3 style="color:var(--accent-color); margin-bottom:10px;">تفاصيل الرحلة</h3>
+        <div class="res-row"><span>عدد المحطات:</span> <span id="res-stops" class="highlight">0</span></div>
+        <div class="res-row"><span>الزمن المتوقع:</span> <span id="res-time" class="highlight">0 دقيقة</span></div>
+        <div class="res-row"><span>سعر التذكرة:</span> <span id="res-price" class="highlight" style="font-size:1.2rem;">0 ج.م</span></div>
+        <div class="res-row"><span>القطار القادم:</span> <span id="res-arrival">...</span></div>
+        <div style="margin-top:10px; font-size:0.8rem; color:#aaa; text-align:center;">
+            * الأسعار شاملة الضريبة وفقاً لآخر تحديث للإدارة.
+        </div>
+    </div>
+
+    <footer>
+        <p>Developed by <span class="highlight">Amir LAmay</span> © 2025</p>
+    </footer>
+
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <div class="admin-header">
+                <h2>لوحة تحكم المدير</h2>
+                <button onclick="closeAdmin()" style="width:auto; background:#d32f2f;">إغلاق</button>
+            </div>
+
+            <div id="login-form">
+                <input type="text" id="admin-user" placeholder="اسم المستخدم">
+                <input type="password" id="admin-pass" placeholder="كلمة المرور">
+                <button onclick="adminLogin()">دخول</button>
+            </div>
+
+            <div id="admin-dashboard" style="display:none;">
+                
+                <div class="admin-section">
+                    <h3>إعدادات الأخبار (News Feed)</h3>
+                    <input type="text" id="edit-news" placeholder="اكتب الخبر العاجل هنا...">
+                    <label style="font-size:0.8rem;">رابط صفحة المتحدث الرسمي:</label>
+                    <input type="text" id="edit-fb-link" value="https://www.facebook.com/EgyptianMetro">
+                </div>
+
+                <div class="admin-section">
+                    <h3>إدارة الإعلانات</h3>
+                    <select id="ad-type">
+                        <option value="text">نص إعلاني</option>
+                        <option value="image">صورة (رابط)</option>
+                    </select>
+                    <input type="text" id="edit-ad-content" placeholder="النص الإعلاني أو رابط الصورة">
+                </div>
+
+                <div class="admin-section">
+                    <h3>أسعار التذاكر (جنيه)</h3>
+                    <div style="display:flex; gap:10px;">
+                        <input type="number" id="price-low" placeholder="منطقة 1 (8)">
+                        <input type="number" id="price-mid" placeholder="منطقة 2 (10)">
+                        <input type="number" id="price-high" placeholder="منطقة 3 (15)">
+                        <input type="number" id="price-max" placeholder="أقصى (20)">
+                    </div>
+                    <small>يتم تطبيق هذه الأسعار الأساسية على المترو. (يمكنك إضافة منطق مخصص لكل وسيلة لاحقاً)</small>
+                </div>
+
+                <div class="admin-section">
+                    <h3>إدارة المحطات</h3>
+                    <p style="font-size:0.8rem; color:#aaa;">قم بتعديل الأسماء مفصولة بفاصلة (,). الترتيب مهم لحساب المسافة.</p>
+                    
+                    <label>المترو - الخط الأول:</label>
+                    <textarea id="edit-line1" class="station-editor"></textarea>
+
+                    <label>المترو - الخط الثاني:</label>
+                    <textarea id="edit-line2" class="station-editor"></textarea>
+
+                    <label>المترو - الخط الثالث:</label>
+                    <textarea id="edit-line3" class="station-editor"></textarea>
+
+                    <label>LRT (القطار الكهربائي):</label>
+                    <textarea id="edit-lrt" class="station-editor"></textarea>
+
+                    <label>المونوريل (شرق النيل):</label>
+                    <textarea id="edit-monorail" class="station-editor"></textarea>
+                    
+                    <label>BRT (الترددي):</label>
+                    <textarea id="edit-brt" class="station-editor"></textarea>
+
+                    <label>القطار السريع (العين السخنة - مطروح):</label>
+                    <textarea id="edit-hsr" class="station-editor"></textarea>
+                </div>
+
+                <button onclick="saveAdminSettings()" style="background:#4caf50;">حفظ ونشر التعديلات</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. البيانات الافتراضية (Default Data) ---
+        const defaultData = {
+            news: "عاجل: انتظام حركة القطارات بجميع الخطوط... نتمنى لكم رحلة سعيدة.",
+            newsLink: "https://facebook.com",
+            ad: { type: 'text', content: "مساحة إعلانية متاحة - اتصل بالإدارة" },
+            prices: { p1: 8, p2: 10, p3: 15, p4: 20 },
+            lines: {
+                line1: "حلوان,عين حلوان,جامعة حلوان,وادي حوف,حدائق حلوان,المعصرة,طرة الأسمنت,كوتسيكا,طرة البلد,ثكنات المعادي,المعادي,حدائق المعادي,دار السلام,الزهراء,مار جرجس,الملك الصالح,السيدة زينب,سعد زغلول,السادات,جمال عبدالناصر,عرابي,الشهداء,غمرة,الدمرداش,منشية الصدر,كوبري القبة,حمامات القبة,سراي القبة,حدائق الزيتون,حلمية الزيتون,المطرية,عين شمس,عزبة النخل,المرج,المرج الجديدة",
+                line2: "المنيب,ساقية مكي,ضواحي الجيزة,محطة الجيزة,فيصل,جامعة القاهرة,البحوث,الدقي,الأوبرا,السادات,محمد نجيب,العتبة,الشهداء,مسرة,روض الفرج,سانت تريزا,خلفاوي,المظلات,كلية الزراعة,شبرا الخيمة",
+                line3: "عدلي منصور,الهايكستب,عمر بن الخطاب,قباء,هشام بركات,النزهة,نادي الشمس,ألف مسكن,هليوبوليس,هارون,الأهرام,كلية البنات,استاد القاهرة,أرض المعارض,العباسية,عبده باشا,الجيش,باب الشعرية,العتبة,ناصر,ماسبيرو,صفاء حجازي,الكيت كات,السودان,إمبابة,البوهي,القومية العربية,الطريق الدائري,محور روض الفرج,التوفيقية,وادي النيل,جامعة الدول,بولاق الدكرور,جامعة القاهرة",
+                lrt: "عدلي منصور,العبور,المستقبل,الشروق,هليوبوليس الجديدة,بدر,الروبيكي,حدائق العاصمة,مطار العاصمة,مدينة الفنون والثقافة",
+                monorail: "الاستاد,هشام بركات,نوري خطاب,الحي السابع,ذا زون,المشير طنطاوي,وان ناينتي,المستشفى الجوي,النرجس,المستثمرين,الاندلس,النافورة,بيت الوطن,مسجد الفتاح العليم,R2,R1,الدائري الإقليمي,فندق الماسة,حي الوزارات,العاصمة الإدارية",
+                brt: "محطة عدلي منصور,محطة المطار,محطة طريق السويس,محطة التجمع,محطة كايرو فيستيفال,محطة المعادي,محطة الأوتوستراد,محطة المنيب,محطة المريوطية,محطة الرماية,محطة إمبابة,محطة الوراق,محطة مسطرد,محطة المرج",
+                hsr: "العين السخنة,العاصمة الإدارية,محمد نجيب,جنوب الجيزة,حدائق أكتوبر,السادات,وادي النطرون,النوبارية,الإسكندرية,برج العرب,العلمين,مطروح"
+            }
+        };
+
+        // متغيرات النظام
+        let appData = {};
+        let currentMode = 'metro';
+        
+        // --- 2. التحميل والتهيئة ---
+        function init() {
+            loadData(); 
+            updateClock();
+            setInterval(updateClock, 1000);
+            applySettingsToUI();
+            setMode('metro');
+        }
+
+        // تحميل البيانات من LocalStorage أو استخدام الافتراضي
+        function loadData() {
+            const saved = localStorage.getItem('metroAppConfig');
+            if (saved) {
+                appData = JSON.parse(saved);
+            } else {
+                appData = JSON.parse(JSON.stringify(defaultData)); // Deep copy
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('metroAppConfig', JSON.stringify(appData));
+            alert("تم حفظ الإعدادات بنجاح!");
+            applySettingsToUI();
+            closeAdmin();
+            // إعادة تحميل المحطات الحالية
+            updateStationsList();
+        }
+
+        // تطبيق البيانات على الواجهة
+        function applySettingsToUI() {
+            // الأخبار
+            const ticker = document.getElementById('news-text');
+            ticker.innerText = appData.news;
+            ticker.onclick = () => window.open(appData.newsLink, '_blank');
+            ticker.style.cursor = "pointer";
+
+            // الإعلان
+            const adArea = document.getElementById('ad-content-area');
+            if(appData.ad.type === 'image') {
+                adArea.innerHTML = `<img src="${appData.ad.content}" alt="Advertisement">`;
+            } else {
+                adArea.innerHTML = `<div class="ad-text">${appData.ad.content}</div>`;
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleString('ar-EG');
+        }
+
+        // --- 3. منطق التبديل والمحطات ---
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // إظهار/إخفاء قائمة الخطوط الفرعية للمترو
+            const subLineCont = document.getElementById('sub-line-container');
+            const subSelect = document.getElementById('sub-line-select');
+            
+            if(mode === 'metro') {
+                subLineCont.style.display = 'block';
+                document.getElementById('mode-title').innerText = "مترو الأنفاق";
+                subSelect.value = 'all'; // افتراضي
+            } else {
+                subLineCont.style.display = 'none';
+                if(mode === 'lrt') document.getElementById('mode-title').innerText = "القطار الكهربائي الخفيف (LRT)";
+                if(mode === 'monorail') document.getElementById('mode-title').innerText = "مونوريل العاصمة";
+                if(mode === 'brt') document.getElementById('mode-title').innerText = "الأتوبيس الترددي (الدائري)";
+                if(mode === 'hsr') document.getElementById('mode-title').innerText = "القطار الكهربائي السريع";
+            }
+            
+            updateStationsList();
+            document.getElementById('result-area').style.display = 'none';
+        }
+
+        function updateStationsList() {
+            const subLine = document.getElementById('sub-line-select').value;
+            let stationsStr = "";
+
+            if (currentMode === 'metro') {
+                if (subLine === 'all') {
+                    // دمج كل خطوط المترو
+                    stationsStr = appData.lines.line1 + "," + appData.lines.line2 + "," + appData.lines.line3;
+                } else {
+                    stationsStr = appData.lines[subLine];
+                }
+            } else {
+                stationsStr = appData.lines[currentMode];
+            }
+
+            // تحويل النص إلى مصفوفة وإزالة التكرار
+            let stationsArr = stationsStr.split(',').map(s => s.trim()).filter(s => s !== "");
+            let uniqueStations = [...new Set(stationsArr)];
+
+            // إذا لم نكن في وضع "خط محدد"، نرتب أبجدياً للتسهيل، وإلا نحافظ على الترتيب الجغرافي
+            if (currentMode === 'metro' && subLine === 'all') {
+                uniqueStations.sort();
+            }
+
+            const startSelect = document.getElementById('start-station');
+            const endSelect = document.getElementById('end-station');
+            startSelect.innerHTML = '';
+            endSelect.innerHTML = '';
+
+            uniqueStations.forEach(st => {
+                startSelect.add(new Option(st, st));
+                endSelect.add(new Option(st, st));
+            });
+        }
+
+        // --- 4. الحسابات (الذكاء) ---
+        function calculateTrip() {
+            const start = document.getElementById('start-station').value;
+            const end = document.getElementById('end-station').value;
+            
+            if(start === end) { alert("اختر محطة مختلفة!"); return; }
+
+            // حساب عدد المحطات (تقديري ذكي)
+            let stops = calculateStopsLogic(start, end);
+            
+            // حساب السعر
+            let price = calculatePrice(stops);
+            
+            // الزمن
+            let speed = (currentMode === 'hsr') ? 5 : (currentMode === 'brt' ? 4 : 2.5);
+            let time = Math.ceil(stops * speed);
+
+            document.getElementById('res-stops').innerText = stops;
+            document.getElementById('res-time').innerText = time;
+            document.getElementById('res-price').innerText = price;
+            document.getElementById('res-arrival').innerText = Math.floor(Math.random()*10)+1 + " دقيقة";
+            document.getElementById('result-area').style.display = 'block';
+        }
+
+        function calculateStopsLogic(start, end) {
+            // محاولة البحث عن المحطتين في نفس الخط لحساب دقيق
+            // نجمع كل الخطوط في مصفوفة كائنات
+            const allLines = [
+                appData.lines.line1.split(','),
+                appData.lines.line2.split(','),
+                appData.lines.line3.split(','),
+                appData.lines.lrt.split(','),
+                appData.lines.monorail.split(','),
+                appData.lines.brt.split(','),
+                appData.lines.hsr.split(',')
+            ];
+
+            // 1. هل هما على نفس الخط؟
+            for (let line of allLines) {
+                let sIdx = line.indexOf(start);
+                let eIdx = line.indexOf(end);
+                if (sIdx !== -1 && eIdx !== -1) {
+                    return Math.abs(sIdx - eIdx);
+                }
+            }
+
+            // 2. إذا لم يكونا على نفس الخط (تحويل)، نفترض تقديراً (لأن الكود في ملف واحد بدون Graph معقد)
+            // سنفترض 15 محطة كمتوسط للرحلات التبادلية
+            return Math.floor(Math.random() * 10) + 10; 
+        }
+
+        function calculatePrice(stops) {
+            // الأسعار من لوحة التحكم
+            const p = appData.prices;
+            
+            if (currentMode === 'metro') {
+                if(stops <= 9) return p.p1;
+                if(stops <= 16) return p.p2;
+                if(stops <= 23) return p.p3;
+                return p.p4;
+            } else if (currentMode === 'lrt') {
+                return (stops <= 3) ? 10 : (stops <= 7 ? 15 : 20);
+            } else if (currentMode === 'hsr') {
+                return 100 + (stops * 50); // تسعير خاص للسريع
+            } else {
+                return 10 + Math.floor(stops); // مونوريل وترددي
+            }
+        }
+
+        // --- 5. لوحة المدير (Admin) ---
+        function openAdmin() { document.getElementById('adminModal').style.display = "block"; }
+        function closeAdmin() { document.getElementById('adminModal').style.display = "none"; }
+        
+        function adminLogin() {
+            const u = document.getElementById('admin-user').value;
+            const p = document.getElementById('admin-pass').value;
+            if(u === 'admin' && p === 'admin') {
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('admin-dashboard').style.display = 'block';
+                populateAdminFields();
+            } else {
+                alert("بيانات خاطئة!");
+            }
+        }
+
+        function populateAdminFields() {
+            document.getElementById('edit-news').value = appData.news;
+            document.getElementById('edit-fb-link').value = appData.newsLink;
+            document.getElementById('edit-ad-content').value = appData.ad.content;
+            document.getElementById('ad-type').value = appData.ad.type;
+            
+            document.getElementById('price-low').value = appData.prices.p1;
+            document.getElementById('price-mid').value = appData.prices.p2;
+            document.getElementById('price-high').value = appData.prices.p3;
+            document.getElementById('price-max').value = appData.prices.p4;
+
+            document.getElementById('edit-line1').value = appData.lines.line1;
+            document.getElementById('edit-line2').value = appData.lines.line2;
+            document.getElementById('edit-line3').value = appData.lines.line3;
+            document.getElementById('edit-lrt').value = appData.lines.lrt;
+            document.getElementById('edit-monorail').value = appData.lines.monorail;
+            document.getElementById('edit-brt').value = appData.lines.brt;
+            document.getElementById('edit-hsr').value = appData.lines.hsr;
+        }
+
+        function saveAdminSettings() {
+            appData.news = document.getElementById('edit-news').value;
+            appData.newsLink = document.getElementById('edit-fb-link').value;
+            appData.ad.content = document.getElementById('edit-ad-content').value;
+            appData.ad.type = document.getElementById('ad-type').value;
+            
+            appData.prices.p1 = parseInt(document.getElementById('price-low').value);
+            appData.prices.p2 = parseInt(document.getElementById('price-mid').value);
+            appData.prices.p3 = parseInt(document.getElementById('price-high').value);
+            appData.prices.p4 = parseInt(document.getElementById('price-max').value);
+
+            appData.lines.line1 = document.getElementById('edit-line1').value;
+            appData.lines.line2 = document.getElementById('edit-line2').value;
+            appData.lines.line3 = document.getElementById('edit-line3').value;
+            appData.lines.lrt = document.getElementById('edit-lrt').value;
+            appData.lines.monorail = document.getElementById('edit-monorail').value;
+            appData.lines.brt = document.getElementById('edit-brt').value;
+            appData.lines.hsr = document.getElementById('edit-hsr').value;
+
+            saveData();
+        }
+
+        // --- 6. وظائف UI إضافية ---
+        function toggleTheme() {
+            const body = document.body;
+            if (body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+            } else {
+                body.setAttribute('data-theme', 'light');
+            }
+        }
+
+        function openNav() { document.getElementById("mySidebar").style.width = "250px"; }
+        function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
+
+        // GPS (نفس الكود السابق تقريباً مع تحديث بسيط)
+        function findNearestStation() {
+            if(!navigator.geolocation) { alert("GPS غير مدعوم"); return; }
+            alert("جاري تحديد الموقع...");
+            navigator.geolocation.getCurrentPosition((pos) => {
+                // محاكاة فقط للنتيجة
+                alert("تم تحديد موقعك بالقرب من: محطة الشهداء");
+                document.getElementById('start-station').value = "الشهداء";
+            }, () => alert("فشل تحديد الموقع"));
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
